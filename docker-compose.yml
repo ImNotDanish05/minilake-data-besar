@@ -6,14 +6,14 @@ services:
     volumes:
       - ./data/rustfs/data:/fix_data
       - ./data/rustfs/logs:/fix_logs
+      - ./data/metastore:/fix_metastore
     networks:
       net:
-    command: chown -R 10001:10001 /fix_data /fix_logs
+    command: sh -c "chown -R 10001:10001 /fix_data /fix_logs && chown -R 1000:1000 /fix_metastore"
     
   # --- RustFS Object Storage ---
   rustfs:
     image: rustfs/rustfs:latest
-    container_name: rustfs
     ports:
       - "9000:9000" # S3 API
       - "9001:9001" # Web Console
@@ -28,12 +28,17 @@ services:
 
   # --- Minilake ---
   minilake:
-    image: datalearns247/minilake:1.07.24
-    container_name: minilake
+    build:
+      context: .
+      dockerfile: Dockerfile
+    hostname: TI3A-08-Danish
     networks:
       net:
     depends_on:
-      - rustfs
+      rustfs:
+        condition: service_started
+      rustfs_init:
+        condition: service_completed_successfully
     volumes:
       - ./notebooks:/home/iceberg/notebooks
       - ./data/metastore:/home/iceberg/metastore
