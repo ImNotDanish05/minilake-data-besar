@@ -3,3 +3,5 @@ DANISH_AI_SUMMARY.md
 danish_ai_summary/
 
 /notebooks/bab_3/*
+/data/rustfs/*
+/data/metastore/*
